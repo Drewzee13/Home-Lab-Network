@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Network | Andrew M.</title>
+<meta name="description" content="How I split a real household network into five VLANs on UniFi, with a zone-based firewall, intrusion prevention and DNS filtering.">
+<meta name="theme-color" content="#0f1216">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="me" href="index.html">/ Andrew M.</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Main">
+      <a href="index.html#projects">Projects</a>
+      <a href="home-network.html" aria-current="page">Home Network</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="guest-house.html">Guest House</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="status"><i></i>In progress: Phase 2 underway</div>
+    <div class="eyebrow">Project 01 · Home Network</div>
+    <h1 class="long">Segmenting and securing <b>/ a real household network /</b></h1>
+    <p class="lead">The house I live in ran on one consumer router with everything on the same network. I rebuilt it on UniFi and split it up: work machines, our phones and PCs, smart-home stuff, cameras and guests each have their own VLAN. The cameras and the one work device move onto theirs once the new switch is in. A zone-based firewall decides who can talk to who, and IPS plus DNS filtering run on all of it. My family uses this network every day, so I had to build it without knocking anyone offline.</p>
+    <div class="tags">
+      <span class="tag">VLAN segmentation</span><span class="tag">Zone-based firewall</span><span class="tag">IDS / IPS</span><span class="tag">DNS filtering</span><span class="tag">Wireless security</span><span class="tag">Alerting</span><span class="tag">Least privilege</span><span class="tag">UniFi</span>
+    </div>
+    <div class="facts">
+      <div><b>5</b><span>separate networks (VLANs)</span></div>
+      <div><b>8</b><span>firewall zones</span></div>
+      <div><b>33,663</b><span>IPS signatures active</span></div>
+      <div><b>$0</b><span>recurring license cost</span></div>
+    </div>
+  </div>
+</section>
+
+<nav class="jump" aria-label="On this page">
+  <div class="wrap">
+    <a href="#overview">Problem</a><a href="#design">Design</a><a href="#firewall">Firewall</a><a href="#wireless">Wi-Fi</a><a href="#defense">Defense</a><a href="#cutover">Cutover</a><a href="#troubleshooting">Troubleshooting</a><a href="#roadmap">Phases</a>
+  </div>
+</nav>
+
+<section id="overview">
+  <div class="wrap">
+    <div class="eyebrow">01 · The problem</div>
+    <h2>One flat network, <b>everything trusted</b></h2>
+    <div class="grid2">
+      <div>
+        <p>Before this, it was one router, one Wi-Fi password, and no way to see what was connected. Work laptops shared a network with smart speakers, a doorbell cam, the TVs and whatever phone a guest brought over. If any of those got compromised, it could reach everything else in the house.</p>
+        <p>The smart-home gear worried me most. Most of it rarely gets updates and you can't see what it's running. On a flat network a cheap TV can scan and connect to the PC where someone does their banking.</p>
+      </div>
+      <div class="card">
+        <h3>Goals</h3>
+        <ul class="clean">
+          <li>Group devices by how much I trust them</li>
+          <li>Untrusted devices can't open connections to trusted ones</li>
+          <li>Block known threats on every VLAN</li>
+          <li>Get a phone alert when a new device shows up or something breaks</li>
+          <li>Manage it remotely from my own admin account</li>
+        </ul>
+        <h3>Constraints</h3>
+        <ul class="clean">
+          <li>People live here, so no long outages</li>
+          <li>No paid security subscriptions</li>
+          <li>Older smart devices still have to work</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="design">
+  <div class="wrap">
+    <div class="eyebrow">02 · Architecture</div>
+    <h2>Network <b>/ design</b></h2>
+    <p class="lead">I set up the new gateway behind the old router first so I could configure and test it while everyone stayed online. On December 28 I did the swap. The modem plugs straight into the gateway now and the old router is unplugged, which also got rid of the double NAT.</p>
+
+    <div class="diagram scroll" tabindex="0">
+      <svg role="img" aria-label="Network diagram: Internet to modem to Cloud Gateway Ultra, then a managed Flex 2.5G switch feeding the TVs and PC directly and an unmanaged PoE switch that powers the access points and connects the NVR. Five VLANs: Home, Work, Smart Devices, Cameras and Guest." viewBox="0 0 1000 362" xmlns="http://www.w3.org/2000/svg" font-family="Chakra Petch,Inter,sans-serif">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3adba"/></marker>
+        </defs>
+        <g fill="#262d37" stroke="rgba(255,255,255,.16)" stroke-width="1.2">
+          <rect x="20" y="40" width="140" height="56" rx="10"/>
+          <rect x="210" y="40" width="140" height="56" rx="10"/>
+          <rect x="400" y="30" width="200" height="76" rx="10" stroke="#4d94ff" stroke-width="1.6"/>
+          <rect x="300" y="190" width="180" height="56" rx="10" stroke-dasharray="5 4"/>
+          <rect x="560" y="190" width="180" height="56" rx="10" stroke="#4d94ff" stroke-width="1.6"/>
+        </g>
+        <g fill="#f7f8f8" font-size="15" font-weight="600" text-anchor="middle">
+          <text x="90" y="74">Internet</text>
+          <text x="280" y="66">Cable modem</text>
+          <text x="500" y="62">Cloud Gateway Ultra</text>
+          <text x="390" y="216">PoE switch</text>
+          <text x="650" y="216">Flex 2.5G</text>
+        </g>
+        <g fill="#a3adba" font-size="12" text-anchor="middle">
+          <text x="280" y="84">ISP handoff</text>
+          <text x="500" y="82">router · firewall · IPS</text>
+          <text x="500" y="98">DNS filter · controller</text>
+          <text x="390" y="234">unmanaged, to be replaced</text>
+          <text x="650" y="234">managed · VLAN per port</text>
+        </g>
+        <g stroke="#8a8f98" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+          <path d="M160 68H206"/>
+          <path d="M350 68H396"/>
+          <path d="M530 106L630 186"/>
+          <path d="M560 218H484"/>
+        </g>
+        <text x="372" y="60" fill="#a3adba" font-size="11" text-anchor="middle">WAN</text>
+        <!-- downstream -->
+        <g fill="#222831" stroke="rgba(255,255,255,.12)">
+          <rect x="230" y="300" width="130" height="44" rx="8"/>
+          <rect x="380" y="300" width="130" height="44" rx="8"/>
+          <rect x="590" y="300" width="120" height="44" rx="8"/>
+        </g>
+        <g fill="#b4bcd0" font-size="13" text-anchor="middle">
+          <text x="295" y="327">UniFi APs</text>
+          <text x="445" y="327">NVR · 9 cams</text>
+          <text x="650" y="327">TVs · PC</text>
+        </g>
+        <g stroke="rgba(255,255,255,.22)" stroke-width="1.3">
+          <path d="M360 246L300 300"/><path d="M420 246L445 300"/><path d="M650 246V300"/>
+        </g>
+        <!-- vlan legend -->
+        <g font-size="12.5">
+          <text x="790" y="44" fill="#a3adba" font-size="11" letter-spacing="1.2">VLANS</text>
+          <rect x="790" y="58" width="190" height="36" rx="7" fill="rgba(76,195,138,.1)"/><text x="802" y="81" fill="#4cc38a">1 · Home</text><text x="968" y="81" fill="#a3adba" text-anchor="end">trusted</text>
+          <rect x="790" y="100" width="190" height="36" rx="7" fill="rgba(76,195,138,.1)"/><text x="802" y="123" fill="#4cc38a">20 · Work</text><text x="968" y="123" fill="#a3adba" text-anchor="end">trusted</text>
+          <rect x="790" y="142" width="190" height="36" rx="7" fill="rgba(106,168,255,.1)"/><text x="802" y="165" fill="#6aa8ff">30 · Smart Devices</text><text x="968" y="165" fill="#a3adba" text-anchor="end">IoT</text>
+          <rect x="790" y="184" width="190" height="36" rx="7" fill="rgba(106,168,255,.1)"/><text x="802" y="207" fill="#6aa8ff">60 · Cameras</text><text x="968" y="207" fill="#a3adba" text-anchor="end">IoT</text>
+          <rect x="790" y="226" width="190" height="36" rx="7" fill="rgba(255,107,91,.1)"/><text x="802" y="249" fill="#ff6b5b">40 · Guest</text><text x="968" y="249" fill="#a3adba" text-anchor="end">untrusted</text>
+        </g>
+      </svg>
+    </div>
+    <p class="hint">Swipe the diagram and tables sideways to see the rest.</p>
+
+    <h3 class="sub">Segments</h3>
+    <div class="scroll" tabindex="0">
+    <table class="tbl full">
+      <thead><tr><th>Network</th><th>VLAN</th><th>Subnet</th><th>Trust</th><th>What lives here</th></tr></thead>
+      <tbody>
+        <tr><td>Home</td><td class="mono">1</td><td class="mono">192.168.1.0/24</td><td><span class="pill p-hi">Internal</span></td><td>Family phones, laptops and personal PCs</td></tr>
+        <tr><td>Work</td><td class="mono">20</td><td class="mono">192.168.20.0/24</td><td><span class="pill p-hi">Internal</span></td><td>Empty for now. One work device goes here once the new switch is connected</td></tr>
+        <tr><td>Smart Devices</td><td class="mono">30</td><td class="mono">192.168.30.0/24</td><td><span class="pill p-mid">Smart zone</span></td><td>Streaming TVs, thermostat, doorbell. The Sonos speakers are still on Home</td></tr>
+        <tr><td>Cameras</td><td class="mono">60</td><td class="mono">192.168.60.0/24</td><td><span class="pill p-mid">Cameras zone</span></td><td>Set up for the NVR and wired cameras. They are still on Home and move over with the managed PoE switch</td></tr>
+        <tr><td>Guest</td><td class="mono">40</td><td class="mono">192.168.40.0/24</td><td><span class="pill p-lo">Hotspot</span></td><td>Visitors: internet only, isolated from each other</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figure>
+      <a class="shot" href="images/02-networks-five-separate-lanes.png"><img src="images/02-networks-five-separate-lanes.png" width="1322" height="192" loading="lazy" alt="UniFi network list showing five networks with VLAN IDs, subnets and active DHCP leases"></a>
+      <figcaption><b>Five networks on the gateway</b>, each with its own subnet and DHCP scope. The lease counts are from after the swap. I moved the camera VLAN from .50 to .60 because of a subnet conflict (<a href="troubleshooting.html#issue-3">troubleshooting #3</a>).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="firewall">
+  <div class="wrap">
+    <div class="eyebrow">03 · Access control</div>
+    <h2>Zone-based <b>/ firewall</b></h2>
+    <div class="grid2">
+      <div>
+        <p>Every network belongs to a firewall zone, and I write rules between zones instead of device by device. I made two custom zones, <b>Smart</b> and <b>Cameras</b>, so IoT traffic gets its own rules.</p>
+        <p>What matters is who starts the conversation. A phone on Home can open a connection <i>to</i> a TV or camera, which you need for casting or pulling up a feed. The TV can answer, but it can't start a connection to a PC on its own. In the matrix that shows up as <code>Allow Return</code>.</p>
+        <p>The Cameras rules are written, but the NVR and cameras are still on Home. Those rules won't cover them until I move them in Phase 2.</p>
+      </div>
+      <div class="card">
+        <h3>Policy summary</h3>
+        <div class="scroll" tabindex="0">
+        <table class="tbl">
+          <thead><tr><th>From → To</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Internal → Smart / Cameras</td><td><span class="pill p-hi">Allow</span> custom policy</td></tr>
+            <tr><td>Smart / Cameras → Internal</td><td><span class="pill p-mid">Return only</span></td></tr>
+            <tr><td>Smart ↔ Cameras</td><td><span class="pill p-lo">Block</span></td></tr>
+            <tr><td>Guest → Internal</td><td><span class="pill p-mid">Return only</span></td></tr>
+            <tr><td>Guest → Smart / Cameras</td><td><span class="pill p-lo">Block</span></td></tr>
+            <tr><td>All → Internet</td><td><span class="pill p-hi">Allow</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+    <figure>
+      <a class="shot" href="images/03-zones-and-firewall-rules.png"><img src="images/03-zones-and-firewall-rules.png" width="1918" height="688" loading="lazy" alt="UniFi zone matrix showing allow, allow return and block between firewall zones, with custom policies listed below"></a>
+      <figcaption><b>Zone matrix.</b> Green is allowed, blue is replies only, red is blocked.</figcaption>
+    </figure>
+
+    <figure>
+      <a class="shot" href="images/16-firewall-policies.png"><img src="images/16-firewall-policies.png" width="1922" height="806" loading="lazy" alt="UniFi firewall policy list with hit counters, including custom Family to Cameras and Family to Smart Devices rules"></a>
+      <figcaption><b>Policy list.</b> My two custom rules are at the top. The hit counters are the part I like: over 250,000 hits on Block All and about 32,000 invalid packets dropped, so the rules are doing something.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<section id="wireless">
+  <div class="wrap">
+    <div class="eyebrow">04 · Wireless</div>
+    <h2>Wi-Fi networks <b>matched to device type</b></h2>
+    <div class="grid3">
+      <div class="card"><h3>Home</h3><p>WPA2/WPA3 mixed with PMF, so newer phones get WPA3 and older stuff can still join. 802.11r and BSS transition are on for roaming between APs, and 6 GHz is turned on for the newer phones and laptops.</p></div>
+      <div class="card"><h3>Smart Devices</h3><p>Plain WPA2 with PMF off, since a lot of IoT devices choke on WPA3. It's on 2.4 and 5 GHz so the TVs can use 5. Anything that joins lands on VLAN 30 automatically.</p></div>
+      <div class="card"><h3>Guest</h3><p>WPA2 with a password and its own VLAN (40). Guests get internet and that's it. They can't see the house's devices. Moving it up to WPA2/WPA3 is still on my list.</p></div>
+    </div>
+    <figure>
+      <a class="shot" href="images/04-wifi-networks.png"><img src="images/04-wifi-networks.png" width="1328" height="136" loading="lazy" alt="UniFi Wi-Fi list showing Guest, Smart Devices and Home SSIDs with radio bands, client counts and security mode"></a>
+      <figcaption><b>The Wi-Fi networks.</b> Each SSID drops clients onto its own VLAN.</figcaption>
+    </figure>
+    <figure class="mid">
+      <a class="shot" href="images/17-channel-plan.png"><img src="images/17-channel-plan.png" width="1054" height="652" alt="UniFi channel plan with 2.4 GHz limited to channels 1, 6 and 11, a 40 MHz channel in use on 5 GHz and a 160 MHz channel in use on 6 GHz" loading="lazy"></a>
+      <figcaption><b>Channel plan.</b> Green is in use and red is turned off. I kept 2.4 GHz to channels 1, 6 and 11 because those are the ones that don't overlap.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="defense">
+  <div class="wrap">
+    <div class="eyebrow">05 · Threat prevention &amp; monitoring</div>
+    <h2>Blocking threats <b>and getting alerts</b></h2>
+    <div class="grid2">
+      <div>
+        <h3>Intrusion prevention</h3>
+        <p>IPS is set to <b>Notify and Block</b> on all five networks with 33,663 signatures that update on their own. I went with block instead of detect-only because nobody is sitting in front of the console all day.</p>
+      </div>
+      <div>
+        <h3>DNS content filtering</h3>
+        <p>I set up two profiles. Home and Work only block known bad domains. Guest and Smart Devices also block ads and trackers, mostly to cut down on TVs phoning home.</p>
+      </div>
+    </div>
+    <figure class="mid">
+      <a class="shot" href="images/05-threat-blocking-on.png"><img src="images/05-threat-blocking-on.png" width="636" height="414" loading="lazy" alt="UniFi settings with intrusion prevention on, notify and block mode, applied to all five networks"></a>
+      <figcaption><b>IPS settings.</b> On for every network. 33,663 signatures as of December 28.</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="images/06-content-filtering.png"><img src="images/06-content-filtering.png" width="1338" height="132" loading="lazy" alt="UniFi content filter list with two profiles: Family Protection and Guest and Smart Devices"></a>
+      <figcaption><b>DNS filtering.</b> Lighter for us, stricter for guests and IoT.</figcaption>
+    </figure>
+
+    <h3 class="sub">Alerting</h3>
+    <p>UniFi already alerts on outages and offline devices. I added two of my own: <b>New Device Joined</b> and <b>Threat Detected</b>. Both go to my phone. New Device Joined went off five times on swap day as devices moved over.</p>
+    <figure>
+      <a class="shot" href="images/07-alerts.png"><img src="images/07-alerts.png" width="1670" height="725" loading="lazy" alt="UniFi alarm manager list including custom Threat and New Device Joined alarms"></a>
+      <figcaption><b>Alerts.</b> The top two are the ones I made.</figcaption>
+    </figure>
+
+    <h3 class="sub">Account separation</h3>
+    <p>The console is owned by the main household account. I run it from my own admin account instead of sharing that login, so the logs show who changed what and my access can be pulled without resetting anyone's password. Backups and firmware updates run weekly.</p>
+  </div>
+</section>
+
+<section id="cutover">
+  <div class="wrap">
+    <div class="eyebrow">06 · Cutover &amp; validation</div>
+    <h2>The swap, <b>and checking that it actually works</b></h2>
+    <p class="lead">Once Phase 1 was set up behind the old router, I swapped the gateway in and adopted the switch. Then I started moving devices over. I tested the isolation from actual devices on each network, because a settings page saying "blocked" doesn't prove much.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Cutover steps</h3>
+        <ul class="clean">
+          <li>Made sure the NVR was on DHCP so it would pick up a new address</li>
+          <li>Moved the modem and the wall run to the gateway and unplugged the old router</li>
+          <li>Checked wired and Wi-Fi internet before changing anything else</li>
+          <li>Backup plan if it went bad: plug the old router back in</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>After the cutover</h3>
+        <ul class="clean">
+          <li>Adopted the Flex 2.5G and figured out what's on every port</li>
+          <li>Moved both directly wired TVs to Smart Devices (VLAN 30)</li>
+          <li>Locked end-device ports to <b>Edge</b> with tagged VLANs <b>blocked</b></li>
+          <li>Tracked down and named 27+ clients</li>
+          <li>Got the U7 Pro online. Wi-Fi clients started landing on the right VLANs</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure>
+      <a class="shot" href="images/15-topology.png"><img src="images/15-topology.png" width="1752" height="728" loading="lazy" alt="UniFi topology: ISP to Cloud Gateway Ultra to USW Flex 2.5G, which feeds the Living Room TV, the U7 Pro access point and the PC; cameras, NVR, Sonos and wireless clients hang off the U7 Pro"></a>
+      <figcaption><b>Topology right now.</b> The cameras, NVR and Sonos are actually behind an old unmanaged PoE switch. UniFi can't see that switch, so it draws them under the U7 Pro. That switch is getting replaced with a managed Flex PoE.</figcaption>
+    </figure>
+
+    <figure>
+      <a class="shot" href="images/10-ports-vlans.png"><img src="images/10-ports-vlans.png" width="2030" height="282" loading="lazy" alt="UniFi port manager showing each switch port's speed, native VLAN and tagged VLAN setting"></a>
+      <figcaption><b>Switch ports.</b> The TVs on ports 1 and 2 are on Smart Devices with tagged VLANs blocked, so a hacked TV can't tag its traffic onto another network. Ports 3 and 5 carry all VLANs because the AP and gateway need them. MACs blurred.</figcaption>
+    </figure>
+
+    <figure>
+      <a class="shot" href="images/11-networks-in-use.png"><img src="images/11-networks-in-use.png" width="2175" height="657" loading="lazy" alt="UniFi client list showing each device, the access point or switch port it connects through, and its network"></a>
+      <figcaption><b>Clients after the swap.</b> TVs and the thermostat are on Smart Devices (192.168.30.x). Some names changed and MACs blurred.</figcaption>
+    </figure>
+
+    <div class="lockrow">
+      <a class="shot" href="images/12-port-lockdown.png"><img src="images/12-port-lockdown.png" width="397" height="1249" loading="lazy" alt="UniFi port settings with port mode Edge and tagged VLAN management set to Block All"></a>
+      <div>
+        <h3>End-device port settings</h3>
+        <p>Any port with one device on it (the TVs, my PC) is set up the same way:</p>
+        <ul class="clean">
+          <li><b>Edge mode:</b> tells the switch it's an end device, not another switch</li>
+          <li><b>One native VLAN</b> per port</li>
+          <li><b>Tagged VLANs blocked,</b> so the device can't hop networks by tagging its own traffic</li>
+          <li><b>No rate limits</b> on these ports</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub">Validation tests</h3>
+    <div class="scroll" tabindex="0">
+    <table class="tbl full">
+      <thead><tr><th>Test</th><th>Expected</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Guest Wi-Fi → gateway / home network</td><td>Blocked, internet works</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Smart Devices Wi-Fi → home network</td><td>Blocked, internet works</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Cast from a phone (Home) to a TV (Smart)</td><td>Works through mDNS proxy</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Remote management over cellular</td><td>Console reachable via UniFi cloud</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>MFA on owner and admin accounts</td><td>Enabled</td><td><span class="pill p-hi">Done</span></td></tr>
+        <tr><td>Smart device → PC by IP (Fing/ping)</td><td>Blocked</td><td><span class="pill p-mid">Next</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 class="sub">Performance</h3>
+    <p>From my PC on a 2.5G port I get about <b>790 down / 40 up</b>. Bufferbloat came back a <b>B</b>, so latency goes up some under load. I want to try Smart Queues next and see how much speed it costs.</p>
+    <div class="grid2">
+      <figure>
+        <a class="shot" href="images/13-speed-wired.png"><img src="images/13-speed-wired.png" width="468" height="190" loading="lazy" alt="Speed test result of about 792 Mbps download and 40 Mbps upload"></a>
+        <figcaption><b>Wired speed test.</b> Public IP cropped.</figcaption>
+      </figure>
+      <figure>
+        <a class="shot" href="images/14-bufferbloat.png"><img src="images/14-bufferbloat.png" width="1148" height="594" loading="lazy" alt="Bufferbloat test showing grade B with latency increase under load"></a>
+        <figcaption><b>Bufferbloat: B.</b> Fine for calls and streaming.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="troubleshooting">
+  <div class="wrap">
+    <div class="eyebrow">07 · Troubleshooting</div>
+    <h2>What broke <b>/ and what I did</b></h2>
+    <p class="lead">Seven things have gone wrong so far. Six are sorted out. The second access point still won't power on, and I think the old PoE switch is the reason.</p>
+    <div class="actions"><a class="btn" href="troubleshooting.html">Read the full log</a><a class="btn ghost" href="troubleshooting.html#issue-7">See the open issue</a></div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <div class="eyebrow">08 · Progress</div>
+    <h2>Project <b>/ phases</b></h2>
+    <div class="phase">
+      <div class="card">
+        <h3 class="row">1 · Core config <span class="pill p-hi">Done</span></h3>
+        <ul class="chk">
+          <li class="done">Gateway install and firmware</li>
+          <li class="done">5 VLANs and DHCP</li>
+          <li class="done">Firewall zones and policies</li>
+          <li class="done">Wi-Fi networks</li>
+          <li class="done">IPS and DNS filtering</li>
+          <li class="done">Alerts and admin account</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="row">2 · Hardware &amp; cutover <span class="pill p-mid">In progress</span></h3>
+        <ul class="chk">
+          <li class="done">Modem to gateway, retire old router</li>
+          <li class="done">Adopt managed switch, map ports</li>
+          <li class="done">Wired TVs onto Smart Devices</li>
+          <li class="done">First UniFi AP online</li>
+          <li>Power managed PoE switch, second AP</li>
+          <li>NVR and cameras onto Cameras network</li>
+          <li>Work device onto Work network</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="row">3 · Validate &amp; harden <span class="pill p-mid">Started</span></h3>
+        <ul class="chk">
+          <li class="done">Guest and IoT isolation tests</li>
+          <li class="done">Remote management over cellular</li>
+          <li class="done">MFA on both accounts</li>
+          <li class="done">Wired speed baseline</li>
+          <li>Device-to-device block test</li>
+          <li>Guest Wi-Fi to WPA2/WPA3</li>
+          <li>Smart Queues tuning</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <h3 class="row">4 · Offense &amp; detection <span class="pill p-lo">Planned</span></h3>
+      <p>After the build is done I'm going to attack my own network and see what the defenses catch, then write it up like a real pentest report. I'll only touch the network gear and my own devices, and I'll write the scope down before I start.</p>
+      <div class="grid3">
+        <ul class="chk"><li>Honeypot on the IoT segment</li><li>IPS trigger tests</li><li>nmap segmentation scans (Kali)</li></ul>
+        <ul class="chk"><li>Vulnerability scans: TVs, NVR, speakers</li><li>Dedicated honeypot (OpenCanary)</li><li>Wireless assessment, own SSIDs</li></ul>
+        <ul class="chk"><li>SIEM: Wazuh / Graylog</li><li>Detection dashboards and alerts</li><li>Pentest report with retest</li></ul>
+      </div>
+    </div>
+
+    <div class="grid2 gap">
+      <div class="pending"><b>Topology map: before vs after</b>UniFi's guessed map behind the unmanaged switch, then the real map with the managed PoE switch<br><span>PHASE 2</span></div>
+      <div class="pending"><b>Wi-Fi coverage: before vs after</b>Average client signal with one AP in the closet vs both APs placed<br><span>PHASE 2</span></div>
+      <div class="pending"><b>Device-to-device block</b>A Smart Devices client failing to reach the PC by IP<br><span>PHASE 3</span></div>
+      <div class="pending"><b>Final hardware</b>Photo of the finished closet install<br><span>PHASE 2</span></div>
+    </div>
+    <p class="note">This is a real house, so I changed some network and device names in the screenshots and blurred MACs and public IPs. Private IP ranges are real.</p>
+  </div>
+</section>
+
+<a class="next" href="troubleshooting.html">
+  <span class="wrap"><small>Next</small><span class="next-title">What broke <b>/ along the way</b></span></span>
+</a>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Andrew M. · Information Security</span>
+    <nav aria-label="Footer">
+      <a href="index.html#projects">Projects</a>
+      <a href="home-network.html">Home Network</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="guest-house.html">Guest House</a>
+      <a href="about.html">About</a>
+      <a href="https://github.com/Drewzee13/Home-Lab-Network">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
