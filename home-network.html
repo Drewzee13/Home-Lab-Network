@@ -254,6 +254,13 @@
       <figcaption><b>DNS filtering.</b> Lighter for us, stricter for guests and IoT.</figcaption>
     </figure>
 
+    <h3 class="sub">What gets blocked</h3>
+    <p>This is about 50 seconds of the log. Addresses on the internet keep knocking on the gateway, and the firewall drops them. A phone on the Smart Devices network also kept trying to reach a Mac mini on a different network, and that was blocked too. The last two rows are TVs trying to send data to Samsung.</p>
+    <figure>
+      <a class="shot" href="images/18-blocked-traffic.png"><img src="images/18-blocked-traffic.png" width="1966" height="283" loading="lazy" alt="UniFi traffic log where every row is blocked: internet scans against the gateway, a phone on Smart Devices trying to reach a Mac mini, and two TVs contacting a Samsung logging address"></a>
+      <figcaption><b>Blocked traffic, December 28.</b> I covered the outside IP addresses and removed personal device names.</figcaption>
+    </figure>
+
     <h3 class="sub">Alerting</h3>
     <p>UniFi already alerts on outages and offline devices. I added two of my own: <b>New Device Joined</b> and <b>Threat Detected</b>. Both go to my phone. New Device Joined went off five times on swap day as devices moved over.</p>
     <figure>
