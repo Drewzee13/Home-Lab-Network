@@ -1,5 +1,20 @@
 # Changelog
 
+## Dec 30, 2026: Managed PoE switch
+- Installed the Flex 2.5G PoE and retired the old unmanaged switch
+- Moved the last three cameras to lower NVR ports. Ports 3, 5 and 9 had to be turned on in the NVR first
+- Moved the NVR to the Cameras VLAN. All nine cameras came back
+- Moved the Sonos to Smart Devices. The app still works from the main Wi-Fi
+- Reseated two cables that had dropped to 100 Mbps
+- Found the cable for the Lanai TV and it works. The TV still has to be plugged in
+- New screenshots and a before and after of the topology map
+
+## Dec 29, 2026: New addresses
+- Changed all five networks from 192.168.x to 10.2.x
+- Restarted the closet switch and the NVR to get the last devices onto new addresses
+- Second U7 Pro came online. Each AP has its own channels, and 5 GHz is 80 MHz wide now
+- Put my PC on the Work network to test it
+
 ## Dec 28, 2026: The swap
 - Plugged the modem into the UniFi gateway and unplugged the old router. No more double NAT
 - Adopted the Flex 2.5G and worked out what's on every port
@@ -22,7 +37,9 @@
 - Added new-device and threat alerts and set up my own admin account
 
 ## Up next
-- Power the Flex 2.5G PoE, get the second AP up, move the NVR to the Cameras VLAN
+- Label the closet cables
+- Plug in the Lanai TV and put its port on Smart Devices
+- Rerun the Guest and Smart Devices isolation tests on the new addresses
 - Try to reach my PC from a Smart Devices client by IP (should fail)
 - Test Smart Queues
 - Phase 4: see docs/phase4-offense-and-detection.md

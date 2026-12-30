@@ -9,27 +9,31 @@ Internet
             └─ (wall run) Flex 2.5G, managed, closet
                  ├─ Port 1  Living Room TV        Smart Devices, Edge, tagged blocked
                  ├─ Port 2  Craft Room TV         Smart Devices, Edge, tagged blocked
-                 ├─ Port 3  PoE switch (unmanaged, to be replaced by Flex 2.5G PoE)
-                 │            ├─ UniFi U7 Pro access point
-                 │            ├─ Hikvision NVR (powers 9 cameras on its own PoE ports)
-                 │            └─ Sonos speakers
+                 ├─ Port 3  Flex 2.5G PoE, managed (its port 9)
+                 │            ├─ Port 1  Hikvision NVR     Cameras, Edge, tagged blocked (powers 9 cameras)
+                 │            ├─ Port 2  U7 Pro, hall      all VLANs
+                 │            ├─ Port 3  U7 Pro, closet    all VLANs
+                 │            ├─ Port 4  Sonos main amp    Smart Devices, tagged blocked
+                 │            └─ Lanai TV cable, tested, TV not connected yet
                  ├─ Port 5  Uplink to gateway     all VLANs
-                 └─ Port 9  Desktop PC (2.5G)     Home, Edge, tagged blocked
+                 └─ Port 9  Desktop PC (2.5G)     Work, Edge, tagged blocked
 ```
 
-Two TVs get the NVR's video over HDMI/USB extender cables. Those aren't network cables, so they stay off the switch.
+Two TVs get the NVR's video over HDMI/USB extender cables. Those aren't network cables, so they stay off the switch. An office Mac mini plugs straight into the gateway. The other five Sonos players connect wirelessly through the main amp.
 
 ## VLANs
 
 | Network | VLAN | Subnet | Zone | Purpose |
 |---|---|---|---|---|
-| Home | 1 | 192.168.1.0/24 | Internal | Phones, laptops, personal PCs |
-| Work | 20 | 192.168.20.0/24 | Internal | One work device, once the new switch is connected (empty for now) |
-| Smart Devices | 30 | 192.168.30.0/24 | Smart (custom) | TVs, thermostat, doorbell (Sonos speakers still on Home) |
-| Guest | 40 | 192.168.40.0/24 | Hotspot | Visitors: internet only |
-| Cameras | 60 | 192.168.60.0/24 | Cameras (custom) | NVR and cameras (still on Home until the managed PoE switch is in) |
+| Home | 1 | 10.2.10.0/24 | Internal | Phones, laptops, personal PCs |
+| Work | 20 | 10.2.20.0/24 | Internal | Work devices. My PC is on it for now while I test |
+| Smart Devices | 30 | 10.2.30.0/24 | Smart (custom) | TVs, thermostats, doorbell, printer, Sonos speakers |
+| Guest | 40 | 10.2.40.0/24 | Hotspot | Visitors: internet only |
+| Cameras | 60 | 10.2.60.0/24 | Cameras (custom) | NVR, with nine cameras behind it |
 
-Cameras moved from .50 to .60 because .50 clashed with the old router's range while I was building behind it.
+Addresses follow `10.<house>.<network>.x`. This house is 2 and the guest house will be 3, so the two can be linked later without overlapping. They were 192.168.x until December 29, 2026.
+
+Cameras moved from .50 to .60 early on because .50 clashed with the old router's range while I was building behind it.
 
 ## Firewall (zone matrix, summary)
 
@@ -42,7 +46,7 @@ Cameras moved from .50 to .60 because .50 clashed with the old router's range wh
 | Guest → Smart, Cameras | Block |
 | All → Internet | Allow |
 
-mDNS proxy is on Auto so phones on Home can still find and cast to the TVs on Smart Devices.
+mDNS proxy is on Auto so phones on Home can still find and cast to the TVs on Smart Devices. The Sonos app works across it too.
 
 ## Wi-Fi
 
@@ -52,7 +56,12 @@ mDNS proxy is on Auto so phones on Home can still find and cast to the TVs on Sm
 | Smart Devices | 30 | 2.4 / 5 GHz | WPA2, PMF off | IoT compatibility |
 | Guest | 40 | 2.4 / 5 GHz | WPA2 | Client isolation. WPA2/WPA3 is still to do |
 
-2.4 GHz only uses channels 1, 6 and 11. 5 GHz is on 40 MHz channels and 6 GHz on 160 MHz.
+2.4 GHz only uses channels 1, 6 and 11. 5 GHz is on 80 MHz channels and 6 GHz on 160 MHz.
+
+| AP | 2.4 GHz | 5 GHz | 6 GHz |
+|---|---|---|---|
+| Closet | 6 | 40 | 37 |
+| Hall | 11 | 149 | 69 |
 
 ## Threat prevention
 
@@ -64,8 +73,12 @@ mDNS proxy is on Auto so phones on Home can still find and cast to the TVs on Sm
 
 | Port type | Mode | Native VLAN | Tagged VLANs |
 |---|---|---|---|
-| End device (TV, PC) | Edge | Device's segment | Block All |
+| End device (NVR, TV, PC) | Edge | Device's segment | Block All |
+| Sonos | Infrastructure | Smart Devices | Block All |
+| Access point | Infrastructure | Home | Allow All |
 | Uplink / downstream switch | Infrastructure | Home | Allow All |
+
+Sonos stays out of Edge mode because Edge turns on BPDU Guard, and the speakers send spanning tree messages that could trip it.
 
 ## Access and maintenance
 

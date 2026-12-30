@@ -6,7 +6,7 @@ The house I live in used to run on one consumer router with every device on the 
 
 People use this network every day, so I built it alongside the old router first and swapped over once it was ready.
 
-**Status:** Phase 2 in progress. The swap is done. Still waiting on the managed PoE switch and the second AP. The NVR, cameras and one work device move to their own VLANs once that switch is in. Progress is in [CHANGELOG.md](CHANGELOG.md).
+**Status:** Phase 2 is nearly done. The managed PoE switch and second AP are in, the NVR is on its own VLAN, and every network moved to 10.2.x addresses. What's left is labeling the closet, then the rest of the testing. Progress is in [CHANGELOG.md](CHANGELOG.md).
 
 ![Clients on their VLANs](images/11-networks-in-use.png)
 
@@ -16,7 +16,7 @@ People use this network every day, so I built it alongside the old router first 
 |---|---|
 | VLANs | Home, Work, Smart Devices, Cameras, Guest |
 | Firewall | Zone-based. IoT and cameras can answer trusted devices but can't start connections to them |
-| IPS | Notify and Block on every VLAN, 33,663 signatures |
+| IPS | Notify and Block on every VLAN, 33,706 signatures |
 | DNS filtering | Light for trusted networks, stricter (ads and trackers blocked) for guests and IoT |
 | Wi-Fi | WPA2/WPA3 with PMF on the main SSID, 6 GHz on, separate IoT and guest SSIDs |
 | Switch ports | Single-device ports in Edge mode with tagged VLANs blocked |
@@ -28,7 +28,7 @@ People use this network every day, so I built it alongside the old router first 
 | Phase | What | Status |
 |---|---|---|
 | 1 | VLANs, firewall zones, Wi-Fi, IPS, DNS filtering, alerts | Done |
-| 2 | Gateway swap, managed switching, UniFi APs | In progress |
+| 2 | Gateway swap, managed switching, UniFi APs | Nearly done |
 | 3 | Isolation tests, MFA, device-to-device block test, Smart Queues | Started |
 | 4 | Attacking my own setup: honeypots, nmap scans, vuln scans, a SIEM, pentest report | Planned ([details](docs/phase4-offense-and-detection.md)) |
 
@@ -36,8 +36,8 @@ People use this network every day, so I built it alongside the old router first 
 
 - UniFi Cloud Gateway Ultra
 - UniFi Switch Flex 2.5G (managed)
-- UniFi Switch Flex 2.5G PoE (will replace an old unmanaged PoE switch)
-- UniFi U7 Pro (second one waiting on power)
+- UniFi Switch Flex 2.5G PoE (managed, replaced an old unmanaged switch)
+- Two UniFi U7 Pro access points
 - Already in the house: Hikvision NVR with 9 cameras, Sonos, smart TVs, a bunch of IoT stuff
 
 ## What's in the repo

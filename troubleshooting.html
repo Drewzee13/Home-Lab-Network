@@ -36,7 +36,7 @@
   <div class="wrap">
     <div class="eyebrow">Home Network · Troubleshooting log</div>
     <h1 class="long">What broke <b>/ and how I fixed it /</b></h1>
-    <p class="lead">Every problem I've hit on the <a href="home-network.html">home network build</a>, in order. Six are fixed or explained. Number 7 is still open.</p>
+    <p class="lead">Every problem I've hit on the <a href="home-network.html">home network build</a>, in order. Everything here is fixed or explained.</p>
   </div>
 </section>
 
@@ -65,7 +65,7 @@
           <dl>
             <dt>Symptom</dt><dd>No lights on the Flex 2.5G PoE switch.</dd>
             <dt>Cause</dt><dd>The switch ships without a power supply. It expects PoE++ on its uplink or a separate 210W adapter, and the gateway doesn't supply PoE.</dd>
-            <dt>Fix</dt><dd>Ordered the 210W adapter. I had a 12V adapter lying around but it's the wrong voltage, the switch wants 54V.</dd>
+            <dt>Fix</dt><dd>Got the 210W adapter, and the switch went in on December 30. I had a 12V adapter lying around but it's the wrong voltage, the switch wants 54V.</dd>
             <dt>Lesson</dt><dd>Read the power specs before install day.</dd>
           </dl>
         </div>
@@ -126,11 +126,51 @@
       <div class="issue" id="issue-7">
         <a class="n" href="#issue-7" aria-label="Link to issue 7">07</a>
         <div>
-          <h2 class="h">Second access point won't power on <span class="pill p-mid">Open</span></h2>
+          <h2 class="h">Second access point wouldn't power on</h2>
           <dl>
-            <dt>Symptom</dt><dd>The new AP stays dark on the run where the old Luxul AP worked.</dd>
-            <dt>Likely cause</dt><dd>Power. The U7 Pro wants PoE+ (around 21W) and I don't think the old switch can give that on that port.</dd>
-            <dt>Plan</dt><dd>Try it on the Flex 2.5G PoE once it has power. If it's still dark, it's the cable.</dd>
+            <dt>Symptom</dt><dd>The new AP stayed dark on the run where the old Luxul AP worked.</dd>
+            <dt>Likely cause</dt><dd>The old PoE switch. Three cameras were plugged into it, and the AP came on after I moved them to the NVR's own PoE ports. That freed up powered ports and some of the switch's power, so the cable was fine.</dd>
+            <dt>Fix</dt><dd>Moved the cameras. Both APs run off the new managed PoE switch now.</dd>
+            <dt>Lesson</dt><dd>Look at what else the switch is powering before blaming the cable.</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="issue" id="issue-8">
+        <a class="n" href="#issue-8" aria-label="Link to issue 8">08</a>
+        <div>
+          <h2 class="h">Half the house went quiet after new addresses</h2>
+          <dl>
+            <dt>Symptom</dt><dd>I changed the main network from 192.168.1.x to 10.2.10.x. The access points came back, but the Sonos speakers, a Mac mini and the NVR didn't.</dd>
+            <dt>Cause</dt><dd>They kept using their old addresses. They were behind the unmanaged switch, so their links never dropped and nothing told them to ask for a new one.</dd>
+            <dt>Fix</dt><dd>Restarted the closet switch, which brought back everything except the NVR. The NVR needed its own reboot.</dd>
+            <dt>Lesson</dt><dd>When a subnet changes, plan on restarting the stubborn devices. The next day I changed the NVR's port while it was rebooting, and it came up on Cameras the first time.</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="issue" id="issue-9">
+        <a class="n" href="#issue-9" aria-label="Link to issue 9">09</a>
+        <div>
+          <h2 class="h">Three cameras offline after moving their cables</h2>
+          <dl>
+            <dt>Symptom</dt><dd>I moved three cameras to NVR ports 3, 5 and 9. The other six were fine and those three never showed up.</dd>
+            <dt>Cause</dt><dd>The NVR has an on/off setting for each PoE port, and those three were turned off.</dd>
+            <dt>Fix</dt><dd>Turned them on under Camera Management. All nine cameras were online a minute later.</dd>
+            <dt>Lesson</dt><dd>If a cable worked in the last port, check the new port's settings before the cable.</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="issue" id="issue-10">
+        <a class="n" href="#issue-10" aria-label="Link to issue 10">10</a>
+        <div>
+          <h2 class="h">New switch stuck at 100 Mbps</h2>
+          <dl>
+            <dt>Symptom</dt><dd>The uplink on the new switch showed FE (100 Mbps) when it should have been 2.5 GbE. Everything still worked, so it was easy to miss.</dd>
+            <dt>Cause</dt><dd>The cable got bumped while I was moving others. Fast Ethernet only needs two of the four pairs, so a half-seated plug still links, just slowly.</dd>
+            <dt>Fix</dt><dd>Pushed the plug back in until it clicked, and it went to 2.5 GbE. The Mac mini's cable had the same problem and the same fix.</dd>
+            <dt>Lesson</dt><dd>Check link speeds after touching cables. "Online" doesn't mean full speed.</dd>
           </dl>
         </div>
       </div>
