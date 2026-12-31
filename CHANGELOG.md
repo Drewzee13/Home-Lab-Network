@@ -7,6 +7,7 @@
 - Made an Ubuntu template and built a VM from it for the web apps
 - Added Homepage, Uptime Kuma, Komodo and Beszel, with a snapshot after each one
 - Gave the dashboard a dark neon blue theme where the colors show status, plus a Cameras tab and live graphs for the server
+- Gave Uptime Kuma a matching look with a snowy mountain background
 - Tested phone alerts by stopping an app on purpose
 - Blocked tagged VLANs on the server's network port
 - New project page, updated client list and three new entries in the troubleshooting log
