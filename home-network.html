@@ -23,6 +23,7 @@
     <nav id="site-nav" aria-label="Main">
       <a href="index.html#projects">Projects</a>
       <a href="home-network.html" aria-current="page">Home Network</a>
+      <a href="home-server.html">Home Server</a>
       <a href="troubleshooting.html">Troubleshooting</a>
       <a href="guest-house.html">Guest House</a>
       <a href="about.html">About</a>
@@ -37,7 +38,7 @@
     <div class="status"><i></i>Phase 2 nearly done</div>
     <div class="eyebrow">Project 01 · Home Network</div>
     <h1 class="long">Segmenting and securing <b>/ a real household network /</b></h1>
-    <p class="lead">The house I live in ran on one consumer router with everything on the same network. I rebuilt it on UniFi and split it up: work machines, our phones and PCs, smart-home stuff, cameras and guests each have their own VLAN. The cameras and speakers moved last, once the new switch was in. A zone-based firewall decides who can talk to who, and IPS plus DNS filtering run on all of it. My family uses this network every day, so I had to build it without knocking anyone offline.</p>
+    <p class="lead">The house I live in ran on one consumer router with everything on the same network. I rebuilt it on UniFi and split it up: work machines, our phones and PCs, smart-home stuff, cameras and guests each have their own VLAN. The cameras and speakers moved last, once the new switch was in. A zone-based firewall decides who can talk to who, with IPS on every network and DNS filtering on top. My family uses this network every day, so I had to build it without knocking anyone offline.</p>
     <div class="tags">
       <span class="tag">VLAN segmentation</span><span class="tag">Zone-based firewall</span><span class="tag">IDS / IPS</span><span class="tag">DNS filtering</span><span class="tag">Wireless security</span><span class="tag">Alerting</span><span class="tag">Least privilege</span><span class="tag">UniFi</span>
     </div>
@@ -92,7 +93,7 @@
     <p class="lead">I set up the new gateway behind the old router first so I could configure and test it while everyone stayed online. On December 28 I did the swap. The modem plugs straight into the gateway now and the old router is unplugged, which also got rid of the double NAT. Two days later a managed PoE switch replaced the old unmanaged one, so now every port in the closet has its own VLAN setting.</p>
 
     <div class="diagram scroll" tabindex="0">
-      <svg role="img" aria-label="Network diagram: Internet to modem to Cloud Gateway Ultra, then a managed Flex 2.5G switch feeding two TVs and a PC, a Mac mini wired to the gateway, and a managed Flex 2.5G PoE switch that powers the closet and hall access points and connects the NVR, a Sonos amp and a cable ready for the Lanai TV. Nine cameras hang off the NVR and five Sonos speakers link to the main amp by radio. Five VLANs: Home, Work, Smart Devices, Cameras and Guest." viewBox="0 0 1000 690" xmlns="http://www.w3.org/2000/svg" font-family="Chakra Petch,Inter,sans-serif">
+      <svg role="img" aria-label="Network diagram: Internet to modem to Cloud Gateway Ultra, then a managed Flex 2.5G switch feeding two TVs and a PC, a Mac mini and the home server wired to the gateway, and a managed Flex 2.5G PoE switch that powers the closet and hall access points and connects the NVR, a Sonos amp and a cable ready for the Lanai TV. Nine cameras hang off the NVR and five Sonos speakers link to the main amp by radio. Five VLANs: Home, Work, Smart Devices, Cameras and Guest." viewBox="0 0 1000 690" xmlns="http://www.w3.org/2000/svg" font-family="Chakra Petch,Inter,sans-serif">
         <defs>
           <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3adba"/></marker>
         </defs>
@@ -134,10 +135,11 @@
           <path d="M595 378L562 436"/>
           <path d="M640 378L776 436"/>
           <path d="M675 378L932.5 436" stroke-dasharray="5 4"/>
-          <path d="M601 68H640"/><path d="M562 480V498"/><path d="M776 480V498"/>
+          <path d="M601 50H640"/><path d="M601 88H640"/><path d="M562 480V498"/><path d="M776 480V498"/>
         </g>
         <g fill="#222831" stroke="rgba(255,255,255,.12)">
-          <rect x="640" y="46" width="110" height="44" rx="8"/>
+          <rect x="640" y="33" width="118" height="34" rx="8"/>
+          <rect x="640" y="73" width="118" height="34" rx="8"/>
           <rect x="20" y="254" width="130" height="44" rx="8"/>
           <rect x="164" y="254" width="130" height="44" rx="8"/>
           <rect x="308" y="254" width="80" height="44" rx="8"/>
@@ -166,7 +168,8 @@
           <rect x="690" y="643" width="172" height="30" rx="6"/>
         </g>
         <g fill="#b4bcd0" font-size="13" text-anchor="middle">
-          <text x="695" y="73">Mac mini</text>
+          <text x="699" y="55">Mac mini</text>
+          <text x="699" y="95">Home server</text>
           <text x="85" y="281">Living Room TV</text>
           <text x="229" y="281">Craft Room TV</text>
           <text x="348" y="281">PC</text>
@@ -302,7 +305,7 @@
       </div>
       <div>
         <h3>DNS content filtering</h3>
-        <p>I set up two profiles. Home and Work only block known bad domains. Guest and Smart Devices also block ads and trackers, mostly to cut down on TVs phoning home.</p>
+        <p>I set up two profiles. Home only blocks known bad domains. Guest and Smart Devices also block ads and trackers, mostly to cut down on TVs phoning home. Work used to be on the lighter one. It uses <a href="home-server.html#dns">Pi-hole on my server</a> now.</p>
       </div>
     </div>
     <figure class="mid">
@@ -311,7 +314,7 @@
     </figure>
     <figure>
       <a class="shot" href="images/06-content-filtering.png"><img src="images/06-content-filtering.png" width="1338" height="132" loading="lazy" alt="UniFi content filter list with two profiles: Family Protection and Guest and Smart Devices"></a>
-      <figcaption><b>DNS filtering.</b> Lighter for us, stricter for guests and IoT.</figcaption>
+      <figcaption><b>DNS filtering.</b> Lighter for us, stricter for guests and IoT. I took this before Work moved to Pi-hole.</figcaption>
     </figure>
 
     <h3 class="sub">What gets blocked</h3>
@@ -388,8 +391,8 @@
     </figure>
 
     <figure>
-      <a class="shot" href="images/11-networks-in-use.png"><img src="images/11-networks-in-use.png" width="1980" height="572" loading="lazy" alt="UniFi client list showing each device, the access point or switch port it connects through, and its network"></a>
-      <figcaption><b>Clients on December 30.</b> TVs, thermostats and Sonos are on Smart Devices (10.2.30.x) and the NVR is on Cameras (10.2.60.x). Some names changed.</figcaption>
+      <a class="shot" href="images/11-networks-in-use.png"><img src="images/11-networks-in-use.png" width="1954" height="544" loading="lazy" alt="UniFi client list showing each device, including the server and Pi-hole, the access point or switch port it connects through, and its network"></a>
+      <figcaption><b>Clients on December 31.</b> TVs, thermostats and Sonos are on Smart Devices (10.2.30.x) and the NVR is on Cameras (10.2.60.x). MainServer, Pi-Hole and Docker are the <a href="home-server.html">new server</a> and the two machines running on it. Some names changed.</figcaption>
     </figure>
 
     <div class="lockrow">
@@ -436,6 +439,10 @@
         <figcaption><b>Bufferbloat: B.</b> Fine for calls and streaming.</figcaption>
       </figure>
     </div>
+    <figure>
+      <a class="shot" href="images/29-internet-day.png"><img src="images/29-internet-day.png" width="1716" height="408" loading="lazy" alt="UniFi graph of a full day of internet use, with download spikes in the evening and latency staying close to 20 ms"></a>
+      <figcaption><b>A full day on the internet line.</b> Blue is downloads and the dotted yellow line is latency. It stays near 20 ms through most of the evening spikes.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -510,8 +517,8 @@
   </div>
 </section>
 
-<a class="next" href="troubleshooting.html">
-  <span class="wrap"><small>Next</small><span class="next-title">What broke <b>/ along the way</b></span></span>
+<a class="next" href="home-server.html">
+  <span class="wrap"><small>Next</small><span class="next-title">What runs on it <b>/ Home Server</b></span></span>
 </a>
 
 </main>
@@ -522,6 +529,7 @@
     <nav aria-label="Footer">
       <a href="index.html#projects">Projects</a>
       <a href="home-network.html">Home Network</a>
+      <a href="home-server.html">Home Server</a>
       <a href="troubleshooting.html">Troubleshooting</a>
       <a href="guest-house.html">Guest House</a>
       <a href="about.html">About</a>

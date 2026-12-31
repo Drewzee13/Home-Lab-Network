@@ -1,5 +1,16 @@
 # Changelog
 
+## Dec 30 to 31, 2026: Home server
+- Wiped a spare PC and installed Proxmox VE. Only the Work network can manage it, with two-factor on both accounts
+- Set up Pi-hole with Unbound behind it, sending encrypted lookups to Quad9. Only my PC uses it for now
+- Took Work off the gateway's content filter, which was answering my DNS tests itself
+- Made an Ubuntu template and built a VM from it for the web apps
+- Added Homepage, Uptime Kuma, Komodo and Beszel, with a snapshot after each one
+- Gave the dashboard a dark neon blue theme where the colors show status, plus a Cameras tab and live graphs for the server
+- Tested phone alerts by stopping an app on purpose
+- Blocked tagged VLANs on the server's network port
+- New project page, updated client list and three new entries in the troubleshooting log
+
 ## Dec 30, 2026: Managed PoE switch
 - Installed the Flex 2.5G PoE and retired the old unmanaged switch
 - Moved the last three cameras to lower NVR ports. Ports 3, 5 and 9 had to be turned on in the NVR first
@@ -37,6 +48,9 @@
 - Added new-device and threat alerts and set up my own admin account
 
 ## Up next
+- Server backups to a USB drive, then test a restore
+- Move the rest of the house to Pi-hole
+- Lab VLAN with Kali and Wazuh
 - Label the closet cables
 - Plug in the Lanai TV and put its port on Smart Devices
 - Rerun the Guest and Smart Devices isolation tests on the new addresses

@@ -6,6 +6,8 @@
 Internet
   └─ Cable modem (ISP)
        └─ UniFi Cloud Gateway Ultra   router · firewall · IPS · DNS filter · controller
+            ├─ Port 2  Office Mac mini       Home
+            ├─ Port 3  Home server           Home, tagged blocked (see home-server.md)
             └─ (wall run) Flex 2.5G, managed, closet
                  ├─ Port 1  Living Room TV        Smart Devices, Edge, tagged blocked
                  ├─ Port 2  Craft Room TV         Smart Devices, Edge, tagged blocked
@@ -19,7 +21,7 @@ Internet
                  └─ Port 9  Desktop PC (2.5G)     Work, Edge, tagged blocked
 ```
 
-Two TVs get the NVR's video over HDMI/USB extender cables. Those aren't network cables, so they stay off the switch. An office Mac mini plugs straight into the gateway. The other five Sonos players connect wirelessly through the main amp.
+Two TVs get the NVR's video over HDMI/USB extender cables. Those aren't network cables, so they stay off the switch. The other five Sonos players connect wirelessly through the main amp.
 
 ## VLANs
 
@@ -66,13 +68,14 @@ mDNS proxy is on Auto so phones on Home can still find and cast to the TVs on Sm
 ## Threat prevention
 
 - IPS: Notify and Block on all five networks, 34 of 35 detection types on
-- DNS filtering: "Family Protection" (basic) on Home and Work; "Guest & Smart Devices" (basic + ad block + Safe Search) on Guest and Smart Devices
+- DNS filtering: "Family Protection" (basic) on Home; Work uses Pi-hole on the server; "Guest & Smart Devices" (basic + ad block + Safe Search) on Guest and Smart Devices
 - Alerts: new device joined, threat detected, device offline, PoE and loop issues
 
 ## Port policy
 
 | Port type | Mode | Native VLAN | Tagged VLANs |
 |---|---|---|---|
+| Home server | Default | Home | Block All |
 | End device (NVR, TV, PC) | Edge | Device's segment | Block All |
 | Sonos | Infrastructure | Smart Devices | Block All |
 | Access point | Infrastructure | Home | Allow All |

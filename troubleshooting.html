@@ -23,6 +23,7 @@
     <nav id="site-nav" aria-label="Main">
       <a href="index.html#projects">Projects</a>
       <a href="home-network.html">Home Network</a>
+      <a href="home-server.html">Home Server</a>
       <a href="troubleshooting.html" aria-current="page">Troubleshooting</a>
       <a href="guest-house.html">Guest House</a>
       <a href="about.html">About</a>
@@ -174,6 +175,45 @@
           </dl>
         </div>
       </div>
+
+      <div class="issue" id="issue-11">
+        <a class="n" href="#issue-11" aria-label="Link to issue 11">11</a>
+        <div>
+          <h2 class="h">DNS lookups answered by the wrong thing</h2>
+          <dl>
+            <dt>Symptom</dt><dd>I was setting up my own DNS server and its test lookups kept failing. Then I sent one to an address where nothing exists and still got an answer.</dd>
+            <dt>Cause</dt><dd>The gateway's content filter catches plain DNS from any network it covers and answers it itself. My server never got to talk to the real DNS servers.</dd>
+            <dt>Fix</dt><dd>Took the Work network off that filter and set the server to use encrypted DNS, which the filter can't step into.</dd>
+            <dt>Lesson</dt><dd>Test with something that should fail. An answer from an address that doesn't exist told me more than all the failures did.</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="issue" id="issue-12">
+        <a class="n" href="#issue-12" aria-label="Link to issue 12">12</a>
+        <div>
+          <h2 class="h">The server could hear every network</h2>
+          <dl>
+            <dt>Symptom</dt><dd>I listened on the server's network port and saw traffic tagged for Work, Smart Devices, Guest and Cameras. It only needs Home.</dd>
+            <dt>Cause</dt><dd>The gateway port was still set to allow every tagged VLAN, which is the default.</dd>
+            <dt>Fix</dt><dd>Set that port to block tagged VLANs. I listened again for 20 seconds and there was nothing.</dd>
+            <dt>Lesson</dt><dd>Lock the port when you plug the device in. I had done it for the TVs and the NVR and missed the one that matters most.</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="issue" id="issue-13">
+        <a class="n" href="#issue-13" aria-label="Link to issue 13">13</a>
+        <div>
+          <h2 class="h">Docker went around the firewall</h2>
+          <dl>
+            <dt>Symptom</dt><dd>The firewall on my Ubuntu VM only allowed three ports, but the dashboard opened on a different one.</dd>
+            <dt>Cause</dt><dd>Docker writes its own firewall rules for the ports it publishes, and they get checked before the normal ones.</dd>
+            <dt>Fix</dt><dd>Put rules for the admin pages in the chain Docker leaves for that. Komodo and Beszel only answer the Work network now, and I tested it from Home.</dd>
+            <dt>Lesson</dt><dd>A firewall rule isn't done until you've tried to get past it.</dd>
+          </dl>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -190,6 +230,7 @@
     <nav aria-label="Footer">
       <a href="index.html#projects">Projects</a>
       <a href="home-network.html">Home Network</a>
+      <a href="home-server.html">Home Server</a>
       <a href="troubleshooting.html">Troubleshooting</a>
       <a href="guest-house.html">Guest House</a>
       <a href="about.html">About</a>

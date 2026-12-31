@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Server | Andrew M.</title>
+<meta name="description" content="How I turned a spare PC into a Proxmox home server with ad blocking, a dashboard, monitoring and phone alerts.">
+<meta name="theme-color" content="#0f1216">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="me" href="index.html">/ Andrew M.</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Main">
+      <a href="index.html#projects">Projects</a>
+      <a href="home-network.html">Home Network</a>
+      <a href="home-server.html" aria-current="page">Home Server</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="guest-house.html">Guest House</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="status"><i></i>Running, backups next</div>
+    <div class="eyebrow">Project 02 · Home Server</div>
+    <h1 class="long">One spare PC, <b>/ running the whole lab /</b></h1>
+    <p class="lead">I had an old PC sitting around, so I wiped it and turned it into a server. It blocks ads, watches the network and sends an alert to my phone when something goes down. I built it on December 30 and into the next morning. Right now only my own PC uses it for ad blocking, because I want a few normal days on it before the rest of the house depends on it.</p>
+    <div class="tags">
+      <span class="tag">Proxmox VE</span><span class="tag">Linux</span><span class="tag">Docker</span><span class="tag">Pi-hole</span><span class="tag">Encrypted DNS</span><span class="tag">Monitoring</span><span class="tag">Host firewalls</span><span class="tag">SSH keys</span>
+    </div>
+    <div class="facts">
+      <div><b>85,361</b><span>ad and tracker names blocked</span></div>
+      <div><b>11</b><span>things watched around the clock</span></div>
+      <div><b>3 min</b><span>from an app stopping to a phone alert</span></div>
+      <div><b>$0</b><span>in software costs</span></div>
+    </div>
+  </div>
+</section>
+
+<nav class="jump" aria-label="On this page">
+  <div class="wrap">
+    <a href="#setup">Setup</a><a href="#dns">Ad blocking</a><a href="#access">Access</a><a href="#daily">Daily use</a><a href="#tests">Tests</a><a href="#next">What's next</a>
+  </div>
+</nav>
+
+<section id="setup">
+  <div class="wrap">
+    <div class="eyebrow">01 · The setup</div>
+    <h2>One machine, <b>split into smaller ones</b></h2>
+    <p class="lead">Proxmox runs right on the hardware and lets one PC act like several. Pi-hole gets its own container so I can restart everything else without touching DNS. The web apps share one Ubuntu VM and run in Docker.</p>
+    <div class="diagram scroll" tabindex="0">
+      <svg viewBox="0 0 1000 392" role="img" aria-label="Diagram of the server: Proxmox runs directly on the PC. On top of it are a small Pi-hole container for ad blocking and an Ubuntu virtual machine called services, which runs Homepage, Uptime Kuma, Komodo and Beszel in Docker.">
+        <rect x="20" y="20" width="960" height="352" rx="14" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.3"/>
+        <text x="42" y="50" fill="#f7f8f8" font-size="16" font-weight="600">mainserver</text>
+        <text x="142" y="50" fill="#a3adba" font-size="13">Proxmox VE, installed straight on the PC</text>
+        <rect x="42" y="72" width="270" height="280" rx="12" fill="rgba(76,195,138,.06)" stroke="rgba(76,195,138,.4)" stroke-width="1.2"/>
+        <text x="62" y="102" fill="#f7f8f8" font-size="15" font-weight="600">pihole</text><text x="118" y="102" fill="#a3adba" font-size="12">small Debian container</text>
+        <rect x="334" y="72" width="624" height="280" rx="12" fill="rgba(47,125,255,.06)" stroke="rgba(77,148,255,.45)" stroke-width="1.2"/>
+        <text x="354" y="102" fill="#f7f8f8" font-size="15" font-weight="600">services</text><text x="422" y="102" fill="#a3adba" font-size="12">Ubuntu virtual machine running Docker</text>
+        <g>
+          <rect x="62" y="126" width="230" height="58" rx="9" fill="#262d37" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/><text x="177.0" y="152.0" fill="#f7f8f8" font-size="14.5" font-weight="600" text-anchor="middle">Pi-hole</text><text x="177.0" y="170.0" fill="#a3adba" font-size="12" text-anchor="middle">blocks ads and trackers</text>
+          <rect x="62" y="216" width="230" height="58" rx="9" fill="#262d37" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/><text x="177.0" y="242.0" fill="#f7f8f8" font-size="14.5" font-weight="600" text-anchor="middle">Unbound</text><text x="177.0" y="260.0" fill="#a3adba" font-size="12" text-anchor="middle">looks up everything else</text>
+          <rect x="354" y="126" width="282" height="92" rx="9" fill="#262d37" stroke="#4d94ff" stroke-width="1.6"/><text x="495.0" y="169.0" fill="#f7f8f8" font-size="14.5" font-weight="600" text-anchor="middle">Homepage</text><text x="495.0" y="187.0" fill="#a3adba" font-size="12" text-anchor="middle">one page that links to the rest</text>
+          <rect x="656" y="126" width="282" height="92" rx="9" fill="#262d37" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/><text x="797.0" y="169.0" fill="#f7f8f8" font-size="14.5" font-weight="600" text-anchor="middle">Uptime Kuma</text><text x="797.0" y="187.0" fill="#a3adba" font-size="12" text-anchor="middle">is it up? alerts me if not</text>
+          <rect x="354" y="238" width="282" height="92" rx="9" fill="#262d37" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/><text x="495.0" y="281.0" fill="#f7f8f8" font-size="14.5" font-weight="600" text-anchor="middle">Komodo</text><text x="495.0" y="299.0" fill="#a3adba" font-size="12" text-anchor="middle">start, stop and update apps</text>
+          <rect x="656" y="238" width="282" height="92" rx="9" fill="#262d37" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/><text x="797.0" y="281.0" fill="#f7f8f8" font-size="14.5" font-weight="600" text-anchor="middle">Beszel</text><text x="797.0" y="299.0" fill="#a3adba" font-size="12" text-anchor="middle">how hard is it working?</text>
+        </g>
+        <path d="M177 184V212" stroke="#8a8f98" stroke-width="1.5"/><path d="M172 206L177 213L182 206" fill="none" stroke="#8a8f98" stroke-width="1.5"/>
+        <path d="M177 274V302" stroke="#8a8f98" stroke-width="1.5"/><path d="M172 296L177 303L182 296" fill="none" stroke="#8a8f98" stroke-width="1.5"/>
+        <text x="177" y="326" fill="#a3adba" font-size="12" text-anchor="middle">encrypted, to Quad9</text>
+      </svg>
+    </div>
+    <p class="hint">Swipe the diagram and tables sideways to see the rest.</p>
+    <figure>
+      <a class="shot" href="images/28-proxmox.png"><img src="images/28-proxmox.png" width="916" height="190" loading="lazy" alt="Proxmox showing the pihole container, the services virtual machine, a template and two storage areas"></a>
+      <figcaption><b>The same thing in Proxmox.</b> The 79% memory on services includes files Linux keeps around to speed things up. Beszel puts real use at about a third.</figcaption>
+    </figure>
+    <div class="grid2 gap">
+      <div class="card">
+        <h3>A template to copy from</h3>
+        <p>I set up Ubuntu once, cleaned out anything that has to be unique, and saved it as a template. New machines are copies of that. I tested one copy to make sure it got its own address, machine ID and SSH keys, then deleted it.</p>
+      </div>
+      <div class="card">
+        <h3>A way back</h3>
+        <p>I take a snapshot after each app is working. If the next one breaks something, I can go back to the last good point. Snapshots live on the same drive as everything else though, so they don't count as backups.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dns">
+  <div class="wrap">
+    <div class="eyebrow">02 · Ad blocking</div>
+    <h2>Ads stopped <b>before they load</b></h2>
+    <div class="grid2">
+      <div>
+        <p>When my PC wants a website, it asks Pi-hole for the address. If the name is on a blocklist, Pi-hole answers with nothing and the ad never loads.</p>
+        <p>Everything else goes to Unbound, which sits in the same container. It keeps recent answers, checks DNSSEC signatures and sends the rest to Quad9 over an encrypted connection. My internet provider can't read those lookups.</p>
+        <p>An online ad block test showed 95 of 130 ad addresses blocked. It can't catch everything. When a site serves ads from the same address as its videos, there's nothing separate to block.</p>
+      </div>
+      <div class="card">
+        <h3>The part that fooled me</h3>
+        <p>My first DNS tests failed and I blamed the new server. The gateway's content filter was catching every plain DNS lookup and answering it itself, even ones sent to addresses that don't exist. I took my Work network off that filter and made Unbound use encryption.</p>
+        <p><a href="troubleshooting.html#issue-11">It's issue 11 in the log.</a></p>
+      </div>
+    </div>
+    <figure>
+      <a class="shot" href="images/27-pihole.png"><img src="images/27-pihole.png" width="1250" height="450" loading="lazy" alt="Pi-hole dashboard with 3,447 queries, 949 blocked, 27.5 percent, and a graph that starts just before 10 PM"></a>
+      <figcaption><b>Pi-hole's first three hours.</b> A bit more than one lookup in four was an ad or a tracker. The graph starts around 9:30 PM because that's when I turned it on.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="access">
+  <div class="wrap">
+    <div class="eyebrow">03 · Who can get in</div>
+    <h2>The controls <b>stay on one network</b></h2>
+    <p class="lead">Pi-hole has to answer the house, so the server sits on the Home network. Nobody on Home needs to manage it, so the admin pages only open from Work. Nothing on the server is open to the internet.</p>
+    <div class="scroll" tabindex="0">
+    <table class="tbl full">
+      <thead><tr><th>What</th><th>Who can open it</th><th>How it's locked</th></tr></thead>
+      <tbody>
+        <tr><td>Proxmox</td><td>Work only</td><td>Firewall, two-factor on both accounts, SSH by key only</td></tr>
+        <tr><td>Komodo</td><td>Work only</td><td>Firewall, two-factor, no sign-ups, remote terminals off</td></tr>
+        <tr><td>Beszel</td><td>Work only</td><td>Firewall, its own login, app logs hidden because they can show keys</td></tr>
+        <tr><td>Homepage</td><td>Home and Work</td><td>No controls on it. Its Proxmox key can look but not change anything</td></tr>
+        <tr><td>Remote login to services</td><td>Work only</td><td>SSH by key only, passwords refused</td></tr>
+        <tr><td>Everything</td><td>Not Guest</td><td>Blocked by the gateway's firewall zones</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">The server's network port used to carry all five networks. It only carries Home now, so a hacked app on it can't step onto another VLAN by tagging its traffic.</p>
+  </div>
+</section>
+
+<section id="daily">
+  <div class="wrap">
+    <div class="eyebrow">04 · Daily use</div>
+    <h2>I open one page <b>and go from there</b></h2>
+    <p class="lead">Homepage is the front door. Green means that app is answering, amber means it's slow and red means it's down. Clicking a tile opens it. If my phone buzzes, I check Uptime Kuma to see what's down, look at Beszel to see if something was overloaded, and restart the app from Komodo.</p>
+    <figure>
+      <a class="shot" href="images/21-dashboard.png"><img src="images/21-dashboard.png" width="1920" height="975" loading="lazy" alt="Homepage dashboard in neon blue over a dark forest with glowing crystals. Live graphs for the server are on top, then Pi-hole, Proxmox and Uptime Kuma, then shortcuts, all with green dots"></a>
+      <figcaption><b>The dashboard.</b> I made the forest background with an AI image tool and styled the tiles to match. The graphs on top come from Glances running on the server. Only the dashboard is allowed to read it. The Uptime Kuma tile counts my status page, which still has the first nine monitors on it.</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="images/22-uptime-kuma.png"><img src="images/22-uptime-kuma.png" width="1984" height="640" loading="lazy" alt="Uptime Kuma with eleven monitors, all up, and a list of recent events"></a>
+      <figcaption><b>Uptime Kuma.</b> It checks the gateway, switches, access points, NVR and apps every minute. The red line is my own test, when I stopped the dashboard on purpose.</figcaption>
+    </figure>
+    <figure class="mid">
+      <a class="shot" href="images/23-phone-alert.png"><img src="images/23-phone-alert.png" width="760" height="502" loading="lazy" alt="Two phone notifications: Homepage down, then Homepage up"></a>
+      <figcaption><b>That same test on my phone.</b> One alert when it went down and one when it came back.</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="images/25-beszel-systems.png"><img src="images/25-beszel-systems.png" width="1570" height="580" loading="lazy" alt="Beszel cards for mainserver, pihole and services with CPU, memory, disk, network and temperature readings"></a>
+      <figcaption><b>Beszel.</b> The server is barely working so far. Most of its memory is free for the security lab.</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="images/26-beszel-apps.png"><img src="images/26-beszel-apps.png" width="1526" height="504" loading="lazy" alt="Beszel list of seven containers with CPU, memory, network and health"></a>
+      <figcaption><b>Usage by app.</b> If memory runs low I can see which app is using it.</figcaption>
+    </figure>
+    <figure>
+      <a class="shot" href="images/24-komodo.png"><img src="images/24-komodo.png" width="1734" height="294" loading="lazy" alt="Komodo showing one server and two stacks, homepage and uptime-kuma, both running"></a>
+      <figcaption><b>Komodo.</b> I can start, stop and restart apps here without typing commands. Automatic updates are off, so nothing changes while I'm asleep.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="wrap">
+    <div class="eyebrow">05 · Tests</div>
+    <h2>I checked it <b>from the outside</b></h2>
+    <div class="scroll" tabindex="0">
+    <table class="tbl full">
+      <thead><tr><th>Test</th><th>What happened</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Open an ad server's address from my PC</td><td>Pi-hole answers with 0.0.0.0</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Look up a site with a broken DNSSEC signature</td><td>Unbound refuses to answer</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Load 25 normal sites through Pi-hole</td><td>All 25 resolve</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Open Komodo and Beszel from the Home network</td><td>No answer</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Open the dashboard from Guest Wi-Fi</td><td>Never loads</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Log in to services without the key</td><td>Refused</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Listen on the server's port for other VLANs</td><td>Nothing in 20 seconds. It was constant before the fix</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Stop an app on purpose</td><td>Phone alert about three minutes later</td><td><span class="pill p-hi">Pass</span></td></tr>
+        <tr><td>Restore from a backup</td><td>There aren't any yet</td><td><span class="pill p-mid">Next</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="eyebrow">06 · What's next</div>
+    <h2>Still <b>/ to do /</b></h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Before anyone depends on it</h3>
+        <ul class="chk">
+          <li>Nightly backups to a USB drive, plus a copy off site</li>
+          <li>Restore one to prove it works</li>
+          <li>An outside check, since a dead server can't send alerts</li>
+          <li>Move the rest of the house to Pi-hole</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>The security lab</h3>
+        <ul class="chk">
+          <li>A separate lab VLAN that can't reach the house</li>
+          <li>Kali for testing my own gear</li>
+          <li>Wazuh to collect logs and raise alerts</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<a class="next" href="troubleshooting.html">
+  <span class="wrap"><small>Next</small><span class="next-title">What broke <b>/ along the way</b></span></span>
+</a>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Andrew M. · Information Security</span>
+    <nav aria-label="Footer">
+      <a href="index.html#projects">Projects</a>
+      <a href="home-network.html">Home Network</a>
+      <a href="home-server.html">Home Server</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="guest-house.html">Guest House</a>
+      <a href="about.html">About</a>
+      <a href="https://github.com/Drewzee13/Home-Lab-Network">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
